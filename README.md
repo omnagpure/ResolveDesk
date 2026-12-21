@@ -8,7 +8,7 @@ When incidents arrive through chat, it's easy to lose track of ownership and pro
 
 ## Demo
 
-[Download desktop, mobile and ticket detail screenshots](https://github.com/omnagpure/ResolveDesk/actions/runs/50739222564/artifacts/17411742560) from the [verified Chrome run](https://github.com/omnagpure/ResolveDesk/actions/runs/50739222564). GitHub requires sign-in for artifacts. After expiry, open the latest successful checks run or regenerate them with the browser test below.
+[Download dashboard, empty queue and ticket detail screenshots](https://github.com/omnagpure/ResolveDesk/actions/runs/50741444961/artifacts/17413005055) from the [verified Chrome run](https://github.com/omnagpure/ResolveDesk/actions/runs/50741444961). The screenshots include desktop and 320px and 390px mobile layouts. GitHub requires sign-in for artifacts. After expiry, open the latest successful checks run or regenerate them with the browser test below.
 
 1. Select **New ticket**. Use **VPN drops** and **Remote staff disconnect every ten minutes**. Set priority to High and save.
 2. Search for **remote**, then filter by High and Open. Counts above the queue always cover all incidents.
