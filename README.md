@@ -8,7 +8,7 @@ When incidents arrive through chat, it's easy to lose track of ownership and pro
 
 ## Demo
 
-[Download desktop, mobile and ticket detail screenshots](https://github.com/omnagpure/ResolveDesk/actions/runs/50736630098/artifacts/17409529625) from the [verified Chrome run](https://github.com/omnagpure/ResolveDesk/actions/runs/50736630098). GitHub requires sign-in for artifacts. After expiry, open the latest successful checks run or regenerate them with the browser test below.
+[Download desktop, mobile and ticket detail screenshots](https://github.com/omnagpure/ResolveDesk/actions/runs/50739222564/artifacts/17411742560) from the [verified Chrome run](https://github.com/omnagpure/ResolveDesk/actions/runs/50739222564). GitHub requires sign-in for artifacts. After expiry, open the latest successful checks run or regenerate them with the browser test below.
 
 1. Select **New ticket**. Use **VPN drops** and **Remote staff disconnect every ten minutes**. Set priority to High and save.
 2. Search for **remote**, then filter by High and Open. Counts above the queue always cover all incidents.
@@ -95,11 +95,12 @@ The production frontend is written to `client/dist`. The browser suite serves th
 - MongoDB persists records independently of the Node process. A separate aggregation groups by status so filtering cannot alter dashboard totals.
 - The list returns every match. Literal case-insensitive search is simple for a small collection but expensive at scale. Larger deployments need pagination and indexed search.
 - There is no audit history or conflict detection. Concurrent changes can overwrite one another. Production use would also need authentication, authorization and operational monitoring.
+- If the response to a new ticket is lost, refresh the list before retrying. Duplicate creation is possible because the server does not track repeated requests.
 
 ## Code0 reviews
 
 1. **Ticket schema.** The form, API and schema now share constraints. Tests verify trimmed boundaries, strict field handling, update validation and MongoDB indexes.
 2. **API validation.** Search trims before checking length. HTTP tests verify literal punctuation and confirm rejected updates leave stored records unchanged.
-3. **Frontend recovery.** Pending review.
+3. **Frontend recovery.** Failed saves retain edits. Closing a changed form requires confirmation, and correcting a field clears stale errors. A Chrome test interrupts an edit request and retries it against MongoDB.
 
 The [review log](docs/code0-log.md) records the prompts, decisions and verification results.

@@ -1,6 +1,6 @@
 # Code0 review log
 
-Use the CodeZero AI IDE extension in VS Code. The prompts below are suggestions. Replace each pending field with what actually happened, including any recommendations you declined. Keep credentials and personal information out of the log.
+Three read-only reviews were conducted with CodeZero AI IDE in VS Code. The implementation decisions and test results below were recorded separately from Code0’s suggestions.
 
 ## 1. Ticket schema — reviewed and tested
 
@@ -22,13 +22,12 @@ Use the CodeZero AI IDE extension in VS Code. The prompts below are suggestions.
 - Independent checks — `npm test --prefix server`. The first run exposed a test client serialization issue. Sending raw JSON preserved the own `__proto__` key.
 - Outcome — All 20 tests passed. Each of nine rejected PATCH requests returned 400 and a subsequent GET matched the original ticket, including its timestamps. A padded literal search matched the expected record and `.*` matched none.
 
-## 3. Frontend recovery — PENDING
+## 3. Frontend recovery — reviewed and tested
 
-Suggested prompt — Review client/src/TicketDialog.jsx and client/src/api.js. If saving fails, can the user retry without losing their edits? Suggest one manual test.
-
-- Date and task — PENDING
-- Actual prompt — PENDING
-- Code0 suggestion — PENDING
-- Change accepted or rejected and why — PENDING
-- Independent verification command or manual check — PENDING
-- Actual outcome — PENDING
+- Date and task — 21 December 2026. Review error handling and draft retention during a failed ticket save.
+- Prompt — “Review client/src/TicketDialog.jsx and client/src/api.js. If saving fails, can the user retry without losing their edits? Suggest one manual test.”
+- Code0 findings — The form stays mounted after a failed save. Escape, Close or Cancel could still discard the edits. A stale server error could appear alongside a new validation message. Code0 suggested blocking a PATCH, checking the draft and then retrying with the network restored.
+- Accepted — Confirm before discarding changed fields, show one focused error, disable fields during submission and preserve drafts after failures. A missing ticket now prompts the user to copy their edits. If creation cannot be confirmed, the message advises refreshing the list before retrying.
+- Deferred — A full idempotency mechanism for creation requires server-side tracking. Retrying an unconfirmed POST can still create a duplicate.
+- Independent checks — `npm test --prefix server`, `npm run build --prefix client` and `npm run test:browser --prefix client`. The Chrome test automates the suggested network interruption with Playwright and retries against the real API and an isolated MongoDB database.
+- Outcome — All 20 backend tests, the build and the [Chrome workflow](https://github.com/omnagpure/ResolveDesk/actions/runs/50739222564) passed. The blocked PATCH preserved title, description and status. The focused error cleared on input. Declining discard kept the form open for Escape, Cancel and Close. Retry saved the same ticket with a newer timestamp, and reopening showed the new description. A simulated 404 preserved the draft. An interrupted create displayed the warning.
