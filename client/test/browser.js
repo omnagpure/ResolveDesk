@@ -32,6 +32,10 @@ try {
   }
   await page.goto(web.resolvedUrls.local[0])
   await text('No incidents yet').waitFor()
+  await screenshot('empty')
+  await page.setViewportSize({ width: 320, height: 640 })
+  await screenshot('empty-small')
+  await page.setViewportSize({ width: 1366, height: 850 })
   const samples = [
     ['Lobby printer offline', 'Printer queue stalled after a paper jam.', 'Low', 'Resolved', 'Riley K.'],
     ['Shared drive access', 'Finance team cannot open the shared folder.', 'Medium', 'Open', ''],
@@ -52,6 +56,9 @@ try {
   await text(samples[3][0]).waitFor()
   assert.equal(await page.locator('.total strong').innerText(), '4')
   await screenshot('dashboard')
+  await page.setViewportSize({ width: 320, height: 640 })
+  await screenshot('queue-small')
+  assert.ok(await page.locator('.ticket').evaluateAll(rows => rows.every(row => row.scrollWidth <= row.clientWidth)))
   await page.setViewportSize({ width: 390, height: 844 })
   await screenshot('mobile')
   await page.getByLabel('Status filter').selectOption('In Progress')

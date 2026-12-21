@@ -1,10 +1,10 @@
 :root {
   font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
   color: #19253a;
-  background: #f5f7fb;
+  background: #f5f7fc;
   --border: #dfe5ee;
   --muted: #586982;
-  --blue: #2855d9;
+  --blue: #3654d9;
 }
 * { box-sizing: border-box }
 .wrap { width: min(1140px, 92%); margin: auto }
@@ -14,29 +14,41 @@ header .wrap { min-height: 72px }
 .row, article { justify-content: space-between; gap: 12px }
 .brand { font-size: 21px; font-weight: 700; letter-spacing: -.7px; gap: 10px }
 .brand span, article span { justify-content: center; border-radius: 12px; width: 44px; height: 44px }
-.brand span { background: var(--blue); color: white; width: 36px; height: 36px; border-radius: 10px }
+.brand span { background: linear-gradient(135deg, #576cf7, #2846c6); color: white; width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 3px 8px #334fd52b }
 button, input, select, textarea {
   font: inherit; font-size: 14px; color: inherit; background: white;
   border: 1px solid #ccd5e3; border-radius: 8px; padding: 10px 13px; min-width: 0;
 }
 button, select { cursor: pointer }
-button { justify-content: center; gap: 7px; font-weight: 600; padding: 9px 15px }
+button { justify-content: center; gap: 7px; font-weight: 600; padding: 9px 15px; transition: background-color .15s, box-shadow .15s }
 button:hover { background: #eff4fd }
+.refresh { color: #45546c; border-color: var(--border) }
+@media (prefers-reduced-motion: no-preference) {
+  .refresh:disabled svg { animation: spin 1s linear infinite }
+  @keyframes spin { to { transform: rotate(360deg) } }
+}
 button:disabled { cursor: wait; opacity: .6 }
 :focus-visible { outline: 3px solid #7298ff; outline-offset: 2px }
 button svg, .search svg { width: 17px; height: 17px; flex-shrink: 0 }
-.primary { background: var(--blue); color: white; border-color: transparent; box-shadow: 0 2px 4px #1831751c }
-.primary:hover { background: #1d42b5 }
+.primary { background: var(--blue); color: white; border-color: transparent; box-shadow: inset 0 1px #ffffff26, 0 3px 7px #243ead29 }
+.primary:hover { background: #243fb9; box-shadow: 0 4px 12px #243ead36 }
 .intro { margin: 39px 0 24px }
 h1,h2,h3,p { margin: 0 }
 h1 { font-size: clamp(24px, 3vw, 32px); line-height: 1.2; letter-spacing: -1px }
 h2 { font-size: 20px; letter-spacing: -.5px }
 h2 small { background: #edf1f8; color: #4e5e76; padding: 2px 8px; border-radius: 14px; font-size: 13px; margin-left: 5px }
 .metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-bottom: 28px }
-article, .panel { background: white; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 2px 4px #13295305 }
+article, .panel { background: white; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 2px 3px #15295604, 0 6px 18px #15295606 }
 article { padding: 21px 23px; font-weight: 500; font-size: 14px; color: var(--muted) }
-article strong { display: block; color: #16233c; font-size: 32px; line-height: 1.2; margin-top: 6px }
-.total span { background: #efecff; color: #6947ce }
+article strong { display: block; color: #16233c; font-size: 32px; line-height: 1.2; margin-top: 6px; font-variant-numeric: tabular-nums }
+.total {
+  background: repeating-radial-gradient(circle at 100% 120%, transparent 0 16px, #ffffff12 17px 18px),
+    linear-gradient(115deg, #243fae, #5062eb);
+  color: #eef2ff;
+  border-color: transparent;
+}
+.total strong { color: white }
+.total span { background: #ffffff26; color: white; box-shadow: inset 0 0 0 1px #ffffff21 }
 .open span, .Open { background: #e8f1ff; color: #2357bd }
 .inProgress span, .In { background: #fff4d9; color: #905300 }
 .resolved span, .Resolved, .notice { background: #dff8ee; color: #087252 }
@@ -45,14 +57,26 @@ article strong { display: block; color: #16233c; font-size: 32px; line-height: 1
 .filters { display: grid; grid-template-columns: 1fr 165px 165px; gap: 12px; padding: 0 23px 22px }
 .search { position: relative }
 .search input { padding-left: 39px; width: 100% }
+.filters :is(input, select) { background: #f8faff; border-color: #d8dfeb }
+.filters :is(input, select):focus, .filters select:has(option:checked:not([value=""])) {
+  background: white; border-color: #7187ed;
+}
 .search svg { position: absolute; left: 13px; top: 13px; color: var(--muted) }
 ::placeholder { color: #687992 }
 .grid { display: grid; grid-template-columns: minmax(0, 2.6fr) 128px 116px 1fr 110px 16px; gap: 14px; padding: 17px 23px; border-top: 1px solid var(--border) }
 .columns { background: #f8f9fd; font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); padding-block: 12px }
 .ticket { width: 100%; text-align: left; border-width: 1px 0 0; border-radius: 0; font-weight: 400; color: var(--muted); border-color: var(--border) }
 .ticket:focus-visible { outline-offset: -4px }
+.ticket:hover { background: #f6f8ff; box-shadow: inset 3px 0 var(--blue) }
+.ticket:hover .summary strong, .ticket:hover svg { color: var(--blue) }
 .summary, .person { min-width: 0 }
-.summary > *, .person { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.summary > *, .person > :last-child { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.person { display: flex; align-items: center; gap: 8px }
+.avatar {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px;
+  background: #ecedff; color: #4648a4; border-radius: 50%;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+}
 .summary strong { color: #182641; font-size: 15px; font-weight: 600 }
 .summary small { font-size: 13px; margin-top: 3px }
 .badge { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600 }
@@ -61,15 +85,25 @@ article strong { display: block; color: #16233c; font-size: 32px; line-height: 1
 .High { color: #ae400b; background: #ffede1 }
 .Medium { color: #6941b9; background: #f1ecff }
 .Low { color: #495b75; background: #eef2f7 }
-.empty { padding: 60px 18px; text-align: center; color: var(--muted); border-top: 1px solid var(--border) }
-.empty > svg { width: 42px; height: 42px; color: #6685d8 }
-.empty h3 { margin: 10px 0 4px; color: #1d2b44 }
+.empty { padding: 48px 18px 54px; text-align: center; color: var(--muted); border-top: 1px solid var(--border) }
+.empty-art {
+  width: 116px; height: 80px; margin: auto; display: grid; place-items: center;
+  background: radial-gradient(circle at 10% 65%, #91a4ff 2px, transparent 3px),
+    radial-gradient(circle at 90% 25%, #91a4ff 3px, transparent 4px),
+    radial-gradient(circle, #f0f3ff 38px, transparent 39px);
+}
+.empty-art svg {
+  width: 56px; height: 56px; padding: 11px; color: var(--blue); stroke-width: 1.7;
+  background: white; border: 1px solid #dae1fa; border-radius: 16px;
+  box-shadow: 0 5px 12px #304ac01c; transform: rotate(-8deg);
+}
+.empty h3 { margin: 14px 0 4px; color: #1d2b44; font-size: 19px; letter-spacing: -.4px }
 .empty button { margin: 20px auto 0 }
 .link, .icon { border: none; color: var(--blue); background: transparent; padding: 5px }
 .icon { color: inherit; padding: 9px }
 .notice { padding: 6px 14px; margin-bottom: 16px; border-radius: 10px }
 dialog { width: min(94%, 520px); padding: 24px; border: none; border-radius: 16px; color: inherit; overflow-wrap: anywhere; box-shadow: 0 20px 64px #07193833 }
-dialog::backdrop { background: #101d36a6 }
+dialog::backdrop { background: #101d3680; backdrop-filter: blur(3px) }
 dialog p, dialog h3, form { margin-top: 16px }
 .description { white-space: pre-wrap; color: #42536b }
 form, label, .pair, dl { display: grid; gap: 15px }
@@ -91,9 +125,11 @@ footer { justify-content: end; gap: 10px; margin-top: 14px }
   .ticket { grid-template-columns: auto auto minmax(0,1fr) auto; gap: 10px }
   .summary { grid-column: 1 / 4 }
   .ticket svg { grid-column: 4; grid-row: 1; justify-self: end }
-  .person { text-align: right }
+  .person { justify-content: flex-end }
 }
 @media (max-width: 680px) {
+  .ticket { grid-template-columns: minmax(108px, auto) auto minmax(0, 1fr) 18px }
+  .ticket .badge { white-space: nowrap }
   .intro { margin: 26px 0 20px }
   .intro button { white-space: nowrap }
   .metrics { margin-bottom: 18px }
@@ -104,9 +140,17 @@ footer { justify-content: end; gap: 10px; margin-top: 14px }
   .filters { grid-template-columns: 1fr 1fr; padding: 0 14px 16px; gap: 9px }
   .search { grid-column: 1 / -1 }
   .panel-title, .ticket { padding: 14px }
-  .person { grid-column: 1 / 3; text-align: left }
-  time { grid-column: 3 / 5; text-align: right }
+  .person { grid-column: 1 / 2; justify-content: flex-start; max-width: 42vw }
+  .avatar { width: 23px; height: 23px; font-size: 10px }
+  .empty { padding-block: 28px 36px }
+  time { grid-column: 2 / 5; text-align: right }
   time, .person { font-size: 12px }
   button, select { padding-inline: 10px }
   dialog { padding: 18px }
+}
+@media (max-width: 440px) {
+  .intro h1 { font-size: 21px; letter-spacing: -.7px }
+  .intro { gap: 8px }
+  article { padding: 12px }
+  .filters :is(input, select), form :is(input, select, textarea) { font-size: 16px }
 }

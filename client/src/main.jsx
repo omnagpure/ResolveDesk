@@ -29,7 +29,12 @@ function TicketList({ tickets, select }) {
       </span>
       <Badge value={ticket.status} />
       <Badge value={ticket.priority} />
-      <span className="person">{ticket.assignee || 'Unassigned'}</span>
+      <span className="person">
+        {ticket.assignee && <span className="avatar" aria-hidden="true">
+          {ticket.assignee.split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('')}
+        </span>}
+        <span>{ticket.assignee || 'Unassigned'}</span>
+      </span>
       <time dateTime={ticket.createdAt}>{date.format(new Date(ticket.createdAt))}</time>
       <ChevronRight />
     </button>)}
@@ -83,7 +88,7 @@ function Dashboard() {
   return <>
     <header><div className="wrap row">
       <div className="brand"><span><Activity /></span>ResolveDesk</div>
-      <button onClick={refresh} disabled={loading}><RefreshCw />Refresh</button>
+      <button className="refresh" onClick={refresh} disabled={loading}><RefreshCw />Refresh</button>
     </div></header>
     <main className="wrap">
       <div className="row intro">
@@ -118,10 +123,11 @@ function Dashboard() {
         {loading ? <div className="empty" role="status">Loading tickets…</div>
           : error ? <div className="empty"><p role="alert">{error}</p><button onClick={refresh}>Try again</button></div>
           : data.tickets.length ? <TicketList tickets={data.tickets} select={setSelected} />
-          : <div className="empty" role="status"><Inbox />
+          : <div className="empty" role="status">
+            <div className="empty-art" aria-hidden="true">{filtered ? <Search /> : <Inbox />}</div>
             <h3>{filtered ? 'No matching tickets' : 'No incidents yet'}</h3>
-            <p>{filtered ? 'Change your search or clear the filters.' : 'Create a ticket to start tracking an incident.'}</p>
-            {!filtered && <button onClick={() => setSelected('')}><Ticket />Create first ticket</button>}
+            <p>{filtered ? 'Try a different search or clear the filters.' : 'Create your first ticket to track an incident here.'}</p>
+            {!filtered && <button className="primary" onClick={() => setSelected('')}><Ticket />Create first ticket</button>}
           </div>}
       </section>
     </main>
