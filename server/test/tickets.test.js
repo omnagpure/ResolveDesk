@@ -5,6 +5,7 @@ import mongoose from 'mongoose'
 import request from 'supertest'
 import { connect } from '../src/db.js'
 import app from '../src/app.js'
+import Ticket from '../src/Ticket.js'
 
 // Only use a fresh database on a local test server. Never read MONGODB_URI.
 const database = 'resolvedesk_test_' + randomUUID().replaceAll('-', '')
@@ -40,6 +41,19 @@ test('MongoDB ticket lifecycle', async t => {
 
   const { body: first } = await api.post('/api/tickets').send(payload).expect(201)
   const path = '/api/tickets/' + first._id
+  await t.test('MongoDB has indexes for newest-first lists and both filters', async () => {
+    await Ticket.init()
+    const indexes = await Ticket.listIndexes()
+    for (const prefix of [{}, { status: 1 }, { priority: 1 }]) {
+      const expected = { ...prefix, createdAt: -1, _id: -1 }
+      assert.ok(indexes.some(index => JSON.stringify(index.key) === JSON.stringify(expected)))
+    }
+  })
+  await t.test('Mongoose update validation rejects invalid priority without modifying the record', async () => {
+    await assert.rejects(Ticket.findByIdAndUpdate(first._id, { priority: 'P1' },
+      { runValidators: true }).exec(), { name: 'ValidationError' })
+    await api.get(path).expect(200, first)
+  })
   await t.test('trim, apply defaults and persist after reconnecting', async () => {
     assert.equal(first.title, 'VPN offline')
     assert.equal(first.priority, 'Medium')

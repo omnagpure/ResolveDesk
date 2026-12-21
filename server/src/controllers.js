@@ -1,4 +1,5 @@
 import Ticket from './Ticket.js'
+import { statusLabels } from '../../shared/ticket.mjs'
 import { ticketInput, ticketFilter } from './validation.js'
 import { RequestError } from './errors.js'
 import { ready } from './db.js'
@@ -42,10 +43,8 @@ export async function remove(req, res) {
 export async function stats(req, res) {
   const groups = await Ticket.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }])
   const counts = Object.fromEntries(groups.map(group => [group._id, group.count]))
-  res.json({
-    total: groups.reduce((sum, group) => sum + group.count, 0),
-    open: counts.Open || 0,
-    inProgress: counts['In Progress'] || 0,
-    resolved: counts.Resolved || 0
-  })
+  const total = groups.reduce((sum, group) => sum + group.count, 0)
+  const stats = { total }
+  for (const [key, label] of Object.entries(statusLabels)) stats[key] = counts[label] ?? 0
+  res.json(stats)
 }

@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import { Activity, ChevronRight, CircleCheck, CircleDashed, CircleDot, Inbox, Plus,
   RefreshCw, Search, Ticket, Tickets, X } from 'lucide-react'
 import { dashboard } from './api'
-import { Options, priorities, statuses } from './TicketForm'
+import { Options } from './TicketForm'
+import { priorities, statuses } from '../../shared/ticket.mjs'
 import TicketDialog, { Badge } from './TicketDialog'
 import './styles.css'
 

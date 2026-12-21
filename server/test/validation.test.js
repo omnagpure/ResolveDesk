@@ -18,6 +18,29 @@ test('schema trims title and applies defaults before a write', async () => {
   await assert.rejects(ticket.validate(), { name: 'ValidationError' })
 })
 
+test('schema and API agree at the trimmed boundaries in the ticket contract', async () => {
+  for (const [field, min, max] of [['title', 3, 120], ['description', 10, 2000], ['assignee', 0, 100]]) {
+    for (const size of [min, max]) {
+      const value = 'x'.repeat(size)
+      const input = { ...valid, [field]: '  ' + value + '  ' }
+      const ticket = new Ticket(input)
+      await ticket.validate()
+      assert.equal(ticket[field], value)
+      assert.equal(ticketInput(input)[field], value)
+    }
+    for (const size of [min - 1, max + 1].filter(n => n >= 0)) {
+      const input = { ...valid, [field]: '  ' + 'x'.repeat(size) + '  ' }
+      await assert.rejects(new Ticket(input).validate(), error => Boolean(error.errors?.[field]))
+      assert.throws(() => ticketInput(input), { status: 400 })
+    }
+  }
+})
+
+test('direct model writes reject unknown properties and invalid priority', async () => {
+  assert.throws(() => new Ticket({ ...valid, extra: 'oops' }), { name: 'StrictModeError' })
+  await assert.rejects(new Ticket({ ...valid, priority: 'P1' }).validate(), { name: 'ValidationError' })
+})
+
 test('create and partial update enforce allowed fields and trimmed lengths', () => {
   assert.equal(ticketInput(valid).title, 'VPN down')
   assert.deepEqual(ticketInput({ assignee: '   ' }, true), { assignee: '' })

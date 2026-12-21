@@ -1,9 +1,8 @@
 import mongoose from 'mongoose'
-import { priorities, statuses } from './Ticket.js'
+import { limits, priorities, statuses } from '../../shared/ticket.mjs'
 import { RequestError } from './errors.js'
 
 const options = { priority: priorities, status: statuses }
-const lengths = { title: [3, 120], description: [10, 2000], assignee: [0, 100] }
 
 function invalid(message) {
   throw new RequestError(400, message)
@@ -30,8 +29,8 @@ export function ticketInput(body, partial = false) {
     if (typeof value !== 'string') invalid('Ticket fields must be strings.')
     if (Object.hasOwn(options, key)) {
       checkOption(key, value)
-    } else if (Object.hasOwn(lengths, key)) {
-      const [min, max] = lengths[key]
+    } else if (Object.hasOwn(limits, key)) {
+      const { minLength: min, maxLength: max } = limits[key]
       if (value.trim().length < min || value.trim().length > max) {
         invalid('Expected ' + min + '–' + max + ' characters for ' + key + '.')
       }

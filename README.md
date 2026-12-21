@@ -86,7 +86,7 @@ npm run test:browser --prefix client
 
 The production frontend is written to `client/dist`. The browser suite serves that build on a temporary port and writes screenshots to `client/screenshots`. For validation and outage checks without a database, run `node --test --test-isolation=none server/test/validation.test.js`. There is no lint script.
 
-**Results, 21 December 2026.** Both clean installs and the production build passed. The local Node test runner reported 11 passed, zero failed with MongoDB 8.0.38. A separate write and read across two Node processes verified persistence. [GitHub Actions](https://github.com/omnagpure/ResolveDesk/actions/runs/50736630098) passed the API tests, build and Chrome workflow including refresh, combined filtering, editing, cancellation, deletion and mobile layout checks. Local browser automation was blocked by Windows process permissions.
+**Results, 21 December 2026.** Both clean installs and the production build passed. The local Node test runner reported 15 passed, zero failed with MongoDB 8.0.38. A separate write and read across two Node processes verified persistence. [GitHub Actions](https://github.com/omnagpure/ResolveDesk/actions/workflows/checks.yml) runs the API tests, build and Chrome workflow including refresh, combined filtering, editing, cancellation, deletion and mobile layout checks. Local browser automation was blocked by Windows process permissions.
 
 ## Interview notes and limitations
 
@@ -98,4 +98,4 @@ The production frontend is written to `client/dist`. The browser suite serves th
 
 ## Code0 reviews
 
-Schema review, API validation review and frontend recovery review are **pending human verification**. The [review log](docs/code0-log.md) separates suggested prompts from actual evidence. Installation alone does not count as a review.
+The first Code0 review identified duplicated ticket rules and missing schema tests. The form, API and schema now share one set of constraints. New tests verify the boundaries, strict field handling, update validation and MongoDB indexes. See the [review log](docs/code0-log.md) for decisions and results. API validation and frontend recovery reviews are pending.

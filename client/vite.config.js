@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     strictPort: true,
+    fs: { allow: ['.', '../shared'] },
     proxy: { '/api': process.env.API_TARGET || 'http://127.0.0.1:4000' }
   }
 })

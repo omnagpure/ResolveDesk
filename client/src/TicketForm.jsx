@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
-export const statuses = ['Open', 'In Progress', 'Resolved']
-export const priorities = ['Low', 'Medium', 'High', 'Critical']
+import { defaults, limits, priorities, statuses } from '../../shared/ticket.mjs'
 
 export function Options({ values }) {
   return values.map(value => <option key={value}>{value}</option>)
@@ -13,30 +12,33 @@ export default function TicketForm({ ticket, onSave, cancel, busy }) {
     event.preventDefault()
     const fields = Object.fromEntries(new FormData(event.currentTarget))
     for (const key of Object.keys(fields)) fields[key] = fields[key].trim()
-    if (fields.title.length < 3) return setValidation('Enter at least 3 characters for the title.')
-    if (fields.description.length < 10) return setValidation('Enter at least 10 characters for the description.')
+    for (const [key, { minLength, maxLength }] of Object.entries(limits)) {
+      if (fields[key].length < minLength || fields[key].length > maxLength) {
+        return setValidation(`Enter ${minLength}–${maxLength} characters for the ${key}.`)
+      }
+    }
     setValidation('')
     onSave(fields)
   }
   return <form onSubmit={submit}>
     <label>Title
-      <input required minLength={3} maxLength={120} name="title" defaultValue={ticket?.title}
+      <input required {...limits.title} name="title" defaultValue={ticket?.title}
         placeholder="Summarize the incident" />
     </label>
     <label>Description
-      <textarea required rows={5} minLength={10} maxLength={2000} name="description"
+      <textarea required rows={5} {...limits.description} name="description"
         defaultValue={ticket?.description} placeholder="What happened and who is affected?" />
     </label>
     <div className="pair">
-      <label>Priority<select name="priority" defaultValue={ticket?.priority || 'Medium'}>
+      <label>Priority<select name="priority" defaultValue={ticket?.priority || defaults.priority}>
         <Options values={priorities} />
       </select></label>
-      <label>Status<select name="status" defaultValue={ticket?.status || 'Open'}>
+      <label>Status<select name="status" defaultValue={ticket?.status || defaults.status}>
         <Options values={statuses} />
       </select></label>
     </div>
     <label>Assignee (optional)
-      <input name="assignee" maxLength={100} defaultValue={ticket?.assignee} placeholder="Team member’s name" />
+      <input name="assignee" {...limits.assignee} defaultValue={ticket?.assignee} placeholder="Team member’s name" />
     </label>
     {validation && <p role="alert">{validation}</p>}
     <footer>
