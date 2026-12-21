@@ -70,7 +70,7 @@ The browser calls `client/src/api.js`. Vite proxies `/api` to Node and Express. 
 | DELETE | /api/tickets/:id | 204 without a body |
 | GET | /api/stats | Global total, open, inProgress and resolved counts |
 
-Title requires 3–120 trimmed characters and description requires 10–2000. Assignee is optional up to 100. Priority defaults to Medium and accepts Low, Medium, High or Critical. Status defaults to Open and accepts Open, In Progress or Resolved. MongoDB IDs and timestamps are server-controlled. Search matches literal text in titles and descriptions up to 100 characters.
+Title requires 3–120 trimmed characters and description requires 10–2000. Assignee is optional up to 100. Priority defaults to Medium and accepts Low, Medium, High or Critical. Status defaults to Open and accepts Open, In Progress or Resolved. MongoDB IDs and timestamps are server-controlled. Search matches literal text in titles and descriptions. The API trims the search term before enforcing its 100-character limit.
 
 Errors include an `error` string. Invalid input returns 400, missing records 404, oversized bodies 413 and unexpected errors 500. A failed initial database connection exits before the listener starts.
 
@@ -86,7 +86,7 @@ npm run test:browser --prefix client
 
 The production frontend is written to `client/dist`. The browser suite serves that build on a temporary port and writes screenshots to `client/screenshots`. For validation and outage checks without a database, run `node --test --test-isolation=none server/test/validation.test.js`. There is no lint script.
 
-**Results, 21 December 2026.** Both clean installs and the production build passed. The local Node test runner reported 15 passed, zero failed with MongoDB 8.0.38. A separate write and read across two Node processes verified persistence. [GitHub Actions](https://github.com/omnagpure/ResolveDesk/actions/workflows/checks.yml) runs the API tests, build and Chrome workflow including refresh, combined filtering, editing, cancellation, deletion and mobile layout checks. Local browser automation was blocked by Windows process permissions.
+**Results, 21 December 2026.** Both clean installs and the production build passed. The local Node test runner reported 20 passed, zero failed with MongoDB 8.0.38. A separate write and read across two Node processes verified persistence. [GitHub Actions](https://github.com/omnagpure/ResolveDesk/actions/workflows/checks.yml) runs the API tests, build and Chrome workflow including refresh, combined filtering, editing, cancellation, deletion and mobile layout checks. Local browser automation was blocked by Windows process permissions.
 
 ## Interview notes and limitations
 
@@ -98,4 +98,8 @@ The production frontend is written to `client/dist`. The browser suite serves th
 
 ## Code0 reviews
 
-The first Code0 review identified duplicated ticket rules and missing schema tests. The form, API and schema now share one set of constraints. New tests verify the boundaries, strict field handling, update validation and MongoDB indexes. See the [review log](docs/code0-log.md) for decisions and results. API validation and frontend recovery reviews are pending.
+1. **Ticket schema.** The form, API and schema now share constraints. Tests verify trimmed boundaries, strict field handling, update validation and MongoDB indexes.
+2. **API validation.** Search trims before checking length. HTTP tests verify literal punctuation and confirm rejected updates leave stored records unchanged.
+3. **Frontend recovery.** Pending review.
+
+The [review log](docs/code0-log.md) records the prompts, decisions and verification results.

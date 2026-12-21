@@ -34,7 +34,10 @@ export function ticketInput(body, partial = false) {
       if (value.trim().length < min || value.trim().length > max) {
         invalid('Expected ' + min + '–' + max + ' characters for ' + key + '.')
       }
-    } else invalid('Unknown ticket field.')
+    } else {
+      if (/^[a-zA-Z_][a-zA-Z0-9_]{0,49}$/.test(key)) invalid('Unknown ticket field: ' + key + '.')
+      invalid('Unknown ticket field.')
+    }
     fields[key] = value.trim()
   }
   return fields
@@ -45,9 +48,10 @@ export function ticketFilter(query) {
   for (const [key, value] of Object.entries(query)) {
     if (typeof value !== 'string') invalid('Use one value per filter.')
     if (key === 'search') {
-      if (value.length > 100) invalid('Search is limited to 100 characters.')
-      const escaped = value.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      if (escaped) {
+      const search = value.trim()
+      if (search.length > 100) invalid('Search is limited to 100 characters.')
+      if (search) {
+        const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         const pattern = new RegExp(escaped, 'i')
         filter.$or = [{ title: pattern }, { description: pattern }]
       }

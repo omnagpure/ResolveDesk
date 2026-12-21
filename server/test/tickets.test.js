@@ -41,6 +41,27 @@ test('MongoDB ticket lifecycle', async t => {
 
   const { body: first } = await api.post('/api/tickets').send(payload).expect(201)
   const path = '/api/tickets/' + first._id
+  await t.test('reject the entire PATCH when a protected key accompanies an allowed change', async () => {
+    const forbidden = [
+      { _id: '0123456789abcdef01234567' }, { createdAt: 'yesterday' }, { updatedAt: 'today' },
+      { __v: '2' }, { constructor: 'x' }, JSON.parse('{"__proto__":"x"}'),
+      { $set: { title: 'Changed' } }, { $unset: { description: 1 } }, { $inc: { __v: 1 } }
+    ]
+    for (const fields of forbidden) {
+      // Send raw JSON so the HTTP client cannot discard an own __proto__ key.
+      const body = JSON.stringify({ status: 'Resolved', ...fields })
+      await api.patch(path).type('json').send(body).expect(400)
+      await api.get(path).expect(200, first)
+    }
+  })
+  await t.test('HTTP search trims whitespace and matches literal punctuation in MongoDB', async () => {
+    const list = '/api/tickets'
+    await api.get(list).query({ search: ' '.repeat(99) + '[VPN]. ' }).expect(200, [first])
+    await api.get(list).query({ search: '   ' }).expect(200, [first])
+    await api.get(list).query({ search: '.*' }).expect(200, [])
+    await api.get(list + '?status=Open&status=Resolved').expect(400)
+    await api.get(list + '?status%5B%24ne%5D=Open').expect(400)
+  })
   await t.test('MongoDB has indexes for newest-first lists and both filters', async () => {
     await Ticket.init()
     const indexes = await Ticket.listIndexes()

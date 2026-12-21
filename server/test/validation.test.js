@@ -53,6 +53,31 @@ test('create and partial update enforce allowed fields and trimmed lengths', () 
   assert.throws(() => ticketInput({ status: 'Open' }), { status: 400 })
 })
 
+test('creation requires a nonblank title and description', () => {
+  for (const body of [{ title: valid.title }, { description: valid.description },
+    { ...valid, title: '' }, { ...valid, description: '   ' }]) {
+    assert.throws(() => ticketInput(body), { status: 400 })
+  }
+})
+
+test('unknown field errors identify short field names without echoing arbitrary text', () => {
+  assert.throws(() => ticketInput({ assignee2: 'Sam' }, true),
+    { status: 400, message: 'Unknown ticket field: assignee2.' })
+  assert.throws(() => ticketInput({ ['x'.repeat(1000)]: 'Sam' }, true),
+    { status: 400, message: 'Unknown ticket field.' })
+})
+
+test('search trims before applying the limit and treats punctuation literally', () => {
+  assert.deepEqual(ticketFilter({ search: ' '.repeat(101) }), {})
+  const term = 'x'.repeat(100)
+  assert.ok(ticketFilter({ search: ' ' + term + ' ' }).$or[0].title.test(term))
+  for (const search of ['\\', '$', '(', ')', '[', ']', '|', '{2}', '.', '*', '+', '?', '^', '/']) {
+    const pattern = ticketFilter({ search }).$or[0].title
+    assert.ok(pattern.test('before' + search + 'after'), search)
+    assert.equal(pattern.test('ordinary text'), false, search)
+  }
+})
+
 test('search is literal, case insensitive and bounded', () => {
   const pattern = ticketFilter({ search: '[VPN].*' }).$or[0].title
   assert.ok(pattern.test('a [vpn].* alert'))
