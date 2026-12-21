@@ -6,3 +6,4 @@ dist/
 .local/
 *.log
 CODEX_BRIEF.md
+client/screenshots/
