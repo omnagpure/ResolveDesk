@@ -9,10 +9,16 @@ export function Badge({ value }) {
 
 export default function TicketDialog({ id, close, complete }) {
   const dialog = useRef(null)
+  const alert = useRef(null)
+  const dirty = useRef(false)
   const [ticket, setTicket] = useState(null)
   const [mode, setMode] = useState(id ? 'details' : 'create')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  useEffect(() => {
+    if (error) alert.current?.focus()
+  }, [error])
+
   useEffect(() => {
     const controller = new AbortController()
     const element = dialog.current
@@ -39,19 +45,35 @@ export default function TicketDialog({ id, close, complete }) {
     }
   }
 
-  function cancel() {
+  function leaveForm(action) {
+    if (busy) return
+    if (dirty.current && !window.confirm('Discard your unsaved changes?')) return
+    dirty.current = false
     setError('')
-    setMode('details')
+    action()
+  }
+
+  function cancel() {
+    leaveForm(id ? () => setMode('details') : close)
+  }
+
+  function dismiss() {
+    leaveForm(close)
+  }
+
+  function formChanged(changed) {
+    dirty.current = changed
+    setError('')
   }
   return <dialog ref={dialog} aria-labelledby="heading" onCancel={event => {
     event.preventDefault()
-    if (!busy) close()
+    dismiss()
   }}>
     <div className="row">
       <h2 id="heading">{{ details: 'Ticket details', create: 'New ticket', edit: 'Edit ticket', delete: 'Delete ticket?' }[mode]}</h2>
-      <button aria-label="Close" className="icon" onClick={close} disabled={busy}><X /></button>
+      <button aria-label="Close" className="icon" onClick={dismiss} disabled={busy}><X /></button>
     </div>
-    {error && <p role="alert">{error}</p>}
+    {error && <p ref={alert} role="alert" tabIndex={-1}>{error}</p>}
     {mode === 'details' && (ticket ? <>
       <h3>{ticket.title}</h3>
       <p className="description">{ticket.description}</p>
@@ -75,6 +97,7 @@ export default function TicketDialog({ id, close, complete }) {
       </footer>
     </>}
     {(mode === 'create' || mode === 'edit') &&
-      <TicketForm ticket={ticket} busy={busy} cancel={id ? cancel : close} onSave={submit} />}
+      <TicketForm ticket={ticket} busy={busy} cancel={cancel} onSave={submit}
+        onChange={formChanged} onError={setError} />}
   </dialog>
 }
